@@ -36,3 +36,23 @@ kept here because commit messages cite them like any other.
 | `GTITLE-F1` | low | fixed, tick 232 | The title was the word gatewaylab, so the tab, the bookmark and the search result named the project and said nothing |
 | `GEXIT-F1` | medium | fixed, tick 232 | The page had no link on it at all, so a reader who arrived from a card or a search result had no way to the source |
 | `GNAV-F1` | low | open | One h1 and no other heading, and the table section has no accessible name, so the page is one stop for a reader navigating by structure |
+
+## Borrowed method, 2026-12-22: a mutation campaign, and what it honestly found
+
+60 single edits to `src/lib/harness.mjs`, run against `npm run check`. **24 caught, 40%**, one of them by not terminating. That number looks bad and mostly is not, and saying why matters more than the number.
+
+`check:harness` runs the live harness and asserts its **shapes**: that the open loop dispatched what was due to within one request, that the closed loop's gap is at least nine tenths of a stall while the open loop's is under half, and that dispatch slip at p99 is under a fifth of the effect. That is the right gate for a load measurement. Pinning six figures to a timing experiment would be a gate that fails on a busy afternoon, and a mutant that moves a number inside those tolerances is not a gap in it. The rest of the library only reaches a reader through `drill.json`, which changes when `npm run drill` is run, and a campaign cannot run a live timing drill once per mutant or compare two runs of it if it did.
+
+So one finding, and it is the one the campaign actually earned.
+
+| id | severity | status | what |
+|---|---|---|---|
+| `GWMUT-F1` | **medium** | fixed, tick 246 | Nothing held the pairs the chart plots. `src/main.ts` draws one dot per request from `drill.json`, and changing `samples.push([t0-origin, took])` to `t0+origin` survived every gate: every timestamp becomes about twice the Unix epoch in milliseconds and the chart is a vertical line at the right edge. `check:samples` holds the committed pairs to the drill's own parameters, so it cannot drift from the drill it describes: every `at` inside the duration, every `took` at least the server's base latency and no more than a stall plus the base with a quarter stall of slack, the open loop's count within 2% of rate times duration, and its sorted dispatch gaps exactly `1000/rate`. All six breaks fail, including that mutation's exact effect. |
+
+### My own property was wrong first
+
+The gate's first version asserted the stored sample array was in time order, and it failed on the committed data four times. That was the property, not the data: `openLoop` pushes a sample when a response arrives, so the array is in completion order and nothing ever claimed otherwise. Sorted, the committed gaps are exactly 10 ms, all 599 of them, because dispatch is arithmetic and not measurement. The exact version is the stronger gate, so the mistake improved it.
+
+### The campaign tool had to be fixed twice to produce this
+
+`start+i*gap` changed to `start-i*gap` sits inside `for (let i = 0; ; i++)` whose only exit tests `at-start >= durationMs`. Subtract and that is never true. The campaign sat on it for thirty minutes with no timeout, and when the hung process was killed, the `finally` that puts the file back never ran: a mutated `src/lib/harness.mjs` was left in the working tree. A tool that edits source has to survive its own death and not only its own exceptions, so originals now go to a sidecar file that is checked at startup and removed on a clean exit, and each mutant gets three times the baseline and no less than thirty seconds, after which not finishing counts as caught, which is what it is.
