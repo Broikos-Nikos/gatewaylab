@@ -6,7 +6,7 @@ No audit pass has been run against this project yet. Every finding here was
 raised by a sweep of a class found in another project in the same workspace,
 which is why the identifiers read `GHEAD` and `GFOR` rather than a perspective.
 
-**9 findings, 8 closed, 1 open**, across the 0 perspectives that produced them.
+**12 findings, 11 closed, 1 open**, across the 0 perspectives that produced them.
 
 Held to the workspace queue this project is built from by
 `tools/check-audit-status.mjs`, which fails if a row here says anything the
@@ -56,3 +56,11 @@ The gate's first version asserted the stored sample array was in time order, and
 ### The campaign tool had to be fixed twice to produce this
 
 `start+i*gap` changed to `start-i*gap` sits inside `for (let i = 0; ; i++)` whose only exit tests `at-start >= durationMs`. Subtract and that is never true. The campaign sat on it for thirty minutes with no timeout, and when the hung process was killed, the `finally` that puts the file back never ran: a mutated `src/lib/harness.mjs` was left in the working tree. A tool that edits source has to survive its own death and not only its own exceptions, so originals now go to a sidecar file that is checked at startup and removed on a clean exit, and each mutant gets three times the baseline and no less than thirty seconds, after which not finishing counts as caught, which is what it is.
+
+## Auditor, 2026-12-24: shapes a drill could produce, and the run it did produce
+
+| id | severity | status | what |
+|---|---|---|---|
+| `GWMUT-F2` | **medium** | fixed, tick 247 | `GWMUT-F1` held the plotted pairs to the drill's own parameters, which every one of these passes: the open loop's points halved, 25 of the 165 closed points dropped while the caption still says 165 requests, and both loops flat with no stall at all. Each is a shape this drill could have produced, which is all those properties ask. The chart now has to reproduce a row of `runs` exactly, through the same `percentile` the harness used, and the caption's count has to be the number of points there are: 165 closed requests, p95 32 against 335, ratio 10.5, which is `runs[2]`. All three of the auditor's breaks fail it. |
+| `GWMUT-F3` | low | fixed, tick 247 | The property list called the open loop's spacing check `ordered`, "the schedule does not go backwards", and the check sorts the dispatch times before measuring the gaps, so going backwards is exactly what it cannot see. Renamed to what it does. |
+| `GWMUT-F4` | note | open | A single sample's latency moved by 1ms is invisible: the oracle is the run summary, and a percentile does not move for one point. Pinning every point would mean committing the samples as their own oracle, which is what they already are. Written down rather than closed, because the gate holds the shape and the summary and not each pair. |

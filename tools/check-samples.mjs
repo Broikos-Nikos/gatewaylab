@@ -27,7 +27,7 @@
  *   positive      every `took` is at least the server's own base latency
  *   bounded       no `took` exceeds a stall plus the base, with slack
  *   dispatched    the open loop has about rate times duration samples
- *   ordered       the open loop's schedule does not go backwards
+ *   spacing       the open loop's dispatches, in order, are exactly one gap apart
  *
  * `inside` is the one the campaign asked for. `ordered` is there because the
  * mutant that hung this tool for thirty minutes, `start + i * gap` to
@@ -36,6 +36,7 @@
  * is wrong.
  */
 import { readFileSync } from 'node:fs'
+import { percentile } from '../src/lib/harness.mjs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -123,6 +124,57 @@ for (const [arm, samples] of Object.entries(data.shown.samples)) {
         `at ${ratePerSecond} per second the schedule is ${gap}ms apart by arithmetic, and these run from ${Math.min(...wrong)}ms to ${Math.max(...wrong)}ms`,
       )
     }
+  }
+}
+
+/*
+ * And the samples are a run this drill actually recorded, not a plausible set.
+ *
+ * D24-G1, the auditor on 2026-12-24: GWMUT-F1 was only half closed. Every data
+ * gate here stayed green with the open loop's points halved, with 25 of the 165
+ * closed points dropped while the caption still said 165 requests, and with
+ * both loops flat and no stall in either. Each of those is a shape this drill
+ * could have produced, which is all the properties above ask.
+ *
+ * What pins it is `runs`, which records what each of the ten repeats measured.
+ * The samples on the chart have to reproduce one of those rows exactly, through
+ * the same `percentile` the harness used, and the caption's request count has
+ * to be the number of points there are. Nothing shaped like a drill passes
+ * that; only the drill does.
+ */
+{
+  const shown = data.shown
+  for (const arm of ['closed', 'open']) {
+    const said = shown[`${arm}Requests`]
+    const have = shown.samples[arm].length
+    if (said !== have) {
+      fail(
+        `the caption says ${said} ${arm} requests and the chart plots ${have} points`,
+        'The count a reader is given and the points they can count are the same number.',
+      )
+    }
+  }
+
+  const took = (arm) => shown.samples[arm].map(([, ms]) => ms)
+  const closedP95 = percentile(took('closed'), 95)
+  const openP95 = percentile(took('open'), 95)
+  const ratio = closedP95 === null || closedP95 === 0 ? null : Number((openP95 / closedP95).toFixed(1))
+  const matches = (data.runs ?? []).filter(
+    (r) =>
+      r.closedRequests === shown.samples.closed.length &&
+      r.closedP95 === closedP95 &&
+      r.openP95 === openP95 &&
+      r.p95Ratio === ratio,
+  )
+  if (matches.length === 0) {
+    fail(
+      `the plotted samples give ${shown.samples.closed.length} closed requests, p95 ${closedP95} and ${openP95}, ratio ${ratio}, and no row in runs says that`,
+      `runs holds ${(data.runs ?? []).map((r) => `${r.closedRequests}, ${r.closedP95}, ${r.openP95}, ${r.p95Ratio}`).join(' | ')}`,
+    )
+  } else {
+    console.log(
+      `  ok      the plotted samples reproduce a recorded run exactly: ${shown.samples.closed.length} closed requests, p95 ${closedP95} against ${openP95}, ratio ${ratio}`,
+    )
   }
 }
 
