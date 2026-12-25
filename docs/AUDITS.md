@@ -8,7 +8,7 @@ audit lists in this workspace are named after, which is why the identifiers read
 three other things: a class swept from another project, a method borrowed from
 outside, and the auditor reading a change before it shipped.
 
-**13 findings, 12 closed, 1 open**, across one sweep, one borrowed method campaign
+**19 findings, 17 closed, 2 open**, across one sweep, one borrowed method campaign
 and two auditor passes.
 
 Held to the workspace queue this project is built from by
@@ -22,7 +22,7 @@ Not a perspective and not an agent. Findings raised against this project while
 a class found somewhere else in the workspace was being swept across all eight,
 kept here because commit messages cite them like any other.
 
-9 findings, 7 closed.
+13 findings, 12 closed.
 
 | id | severity | status | finding |
 |---|---|---|---|
@@ -68,10 +68,12 @@ The gate's first version asserted the stored sample array was in time order, and
 | `GWMUT-F3` | low | fixed, tick 247 | The property list called the open loop's spacing check `ordered`, "the schedule does not go backwards", and the check sorts the dispatch times before measuring the gaps, so going backwards is exactly what it cannot see. Renamed to what it does. |
 | `GWMUT-F4` | note | open | A single sample's latency moved by 1ms is invisible: the oracle is the run summary, and a percentile does not move for one point. Pinning every point would mean committing the samples as their own oracle, which is what they already are. Written down rather than closed, because the gate holds the shape and the summary and not each pair. |
 
-## Auditor round 4, 2026-12-25: the header said no pass had been run, above two that had
+## Auditor rounds 4 and 6, 2026-12-25: the header said no pass had been run, above two
+that had, and every count was wrong
 
-1 finding, 1 closed.
+2 findings, 2 closed.
 
 | id | severity | status | finding |
 |---|---|---|---|
 | `GHDR-F1` | low | fixed, tick 260 | The audit list opened by saying no audit pass had been run against this project, above the sections recording the borrowed method campaign and the auditor's own pass. It also counted them 'across the 0 perspectives that produced them', which is true under this workspace's taxonomy, where a perspective is a named lens and this project has had none, and reads as nonsense next to a double figure count. The header now says what produced the findings, and counts those. Found by the auditor here and on `evalkit`, then swept to `promptcost` and `retrievalbench`: four audit lists carried the sentence and no other one does. |
+| `GCNT-F1` | low | fixed, tick 262 | The header said 13 findings, 12 closed, 1 open and the rows under it were 18, 16 closed and 2 open, and the section counts were out as well. Every count here was prose nobody read: `check-audit-status` matched each row to the queue and never looked at the sentence above them. Found by the auditor across six published lists at once, none of which agreed with itself. The gate computes every count from the rows it stands over now, and fails on a header off by one, a section count off by one, and a row moved between sections. |
