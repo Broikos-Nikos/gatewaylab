@@ -48,6 +48,8 @@ kept here because commit messages cite them like any other.
 
 So one finding, and it is the one the campaign actually earned.
 
+1 finding, 1 closed.
+
 | id | severity | status | what |
 |---|---|---|---|
 | `GWMUT-F1` | **medium** | fixed, tick 246 | Nothing held the pairs the chart plots. `src/main.ts` draws one dot per request from `drill.json`, and changing `samples.push([t0-origin, took])` to `t0+origin` survived every gate: every timestamp becomes about twice the Unix epoch in milliseconds and the chart is a vertical line at the right edge. `check:samples` holds the committed pairs to the drill's own parameters, so it cannot drift from the drill it describes: every `at` inside the duration, every `took` at least the server's base latency and no more than a stall plus the base with a quarter stall of slack, the open loop's count within 2% of rate times duration, and its sorted dispatch gaps exactly `1000/rate`. All six breaks fail, including that mutation's exact effect. |
@@ -61,6 +63,8 @@ The gate's first version asserted the stored sample array was in time order, and
 `start+i*gap` changed to `start-i*gap` sits inside `for (let i = 0; ; i++)` whose only exit tests `at-start >= durationMs`. Subtract and that is never true. The campaign sat on it for thirty minutes with no timeout, and when the hung process was killed, the `finally` that puts the file back never ran: a mutated `src/lib/harness.mjs` was left in the working tree. A tool that edits source has to survive its own death and not only its own exceptions, so originals now go to a sidecar file that is checked at startup and removed on a clean exit, and each mutant gets three times the baseline and no less than thirty seconds, after which not finishing counts as caught, which is what it is.
 
 ## Auditor, 2026-12-24: shapes a drill could produce, and the run it did produce
+
+3 findings, 2 closed.
 
 | id | severity | status | what |
 |---|---|---|---|
