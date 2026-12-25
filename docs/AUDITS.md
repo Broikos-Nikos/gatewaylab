@@ -2,11 +2,14 @@
 
 Commit messages cite identifiers like `GALIC-F1`. This is what they refer to.
 
-No audit pass has been run against this project yet. Every finding here was
-raised by a sweep of a class found in another project in the same workspace,
-which is why the identifiers read `GHEAD` and `GFOR` rather than a perspective.
+No perspective pass has been run against this project: none of the lenses the
+audit lists in this workspace are named after, which is why the identifiers read
+`GHEAD` and `GFOR` rather than a perspective. The findings here were produced by
+three other things: a class swept from another project, a method borrowed from
+outside, and the auditor reading a change before it shipped.
 
-**12 findings, 11 closed, 1 open**, across the 0 perspectives that produced them.
+**13 findings, 12 closed, 1 open**, across one sweep, one borrowed method campaign
+and two auditor passes.
 
 Held to the workspace queue this project is built from by
 `tools/check-audit-status.mjs`, which fails if a row here says anything the
@@ -64,3 +67,11 @@ The gate's first version asserted the stored sample array was in time order, and
 | `GWMUT-F2` | **medium** | fixed, tick 247 | `GWMUT-F1` held the plotted pairs to the drill's own parameters, which every one of these passes: the open loop's points halved, 25 of the 165 closed points dropped while the caption still says 165 requests, and both loops flat with no stall at all. Each is a shape this drill could have produced, which is all those properties ask. The chart now has to reproduce a row of `runs` exactly, through the same `percentile` the harness used, and the caption's count has to be the number of points there are: 165 closed requests, p95 32 against 335, ratio 10.5, which is `runs[2]`. All three of the auditor's breaks fail it. |
 | `GWMUT-F3` | low | fixed, tick 247 | The property list called the open loop's spacing check `ordered`, "the schedule does not go backwards", and the check sorts the dispatch times before measuring the gaps, so going backwards is exactly what it cannot see. Renamed to what it does. |
 | `GWMUT-F4` | note | open | A single sample's latency moved by 1ms is invisible: the oracle is the run summary, and a percentile does not move for one point. Pinning every point would mean committing the samples as their own oracle, which is what they already are. Written down rather than closed, because the gate holds the shape and the summary and not each pair. |
+
+## Auditor round 4, 2026-12-25: the header said no pass had been run, above two that had
+
+1 finding, 1 closed.
+
+| id | severity | status | finding |
+|---|---|---|---|
+| `GHDR-F1` | low | fixed, tick 260 | The audit list opened by saying no audit pass had been run against this project, above the sections recording the borrowed method campaign and the auditor's own pass. It also counted them 'across the 0 perspectives that produced them', which is true under this workspace's taxonomy, where a perspective is a named lens and this project has had none, and reads as nonsense next to a double figure count. The header now says what produced the findings, and counts those. Found by the auditor here and on `evalkit`, then swept to `promptcost` and `retrievalbench`: four audit lists carried the sentence and no other one does. |
