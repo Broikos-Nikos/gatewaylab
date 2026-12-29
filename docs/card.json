@@ -1,6 +1,6 @@
 {
   "why": "What was on screen when public/card.png was taken, so a caption or an og:description can be held to the picture rather than to a memory of it.",
-  "made": "2026-10-12",
+  "made": "2026-12-29",
   "viewport": {
     "width": 1200,
     "height": 630
@@ -8,7 +8,7 @@
   "deviceScaleFactor": 1,
   "bytes": 47682,
   "seen": {
-    "title": "gatewaylab",
+    "title": "gatewaylab: one server, 32.5ms at p95, or 337ms",
     "background": "#080604",
     "headline": "The same server, six seconds: 32.5ms at p95, or 337ms.",
     "ogTitle": "The same server, six seconds: 32.5ms at p95, or 337ms.",
